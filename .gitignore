@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+web/node_modules/
+server/node_modules/
+
+# Build outputs
+dist/
+dist-single/
+web/dist/
+server/dist/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+.vscode/
+.idea/
+
+# Data
+server/data/db.json*
+*.sqlite
+*.db
+
+# Temp
+.tmp/
+temp/
+
+# Screenshot artifacts (from testing)
+*.png
+*.jpeg
+*.jpg

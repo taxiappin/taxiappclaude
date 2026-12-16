@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taxiapp Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--p:#5b4be0;--y:#ffc233;--ink:#1a1a2e;--mute:#6b6b8a;--bg:#f4f4fb;--card:#fff;--line:#e8e6f5;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--si:240px}
+body{font:14px/1.5 "Poppins",sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+/* sidebar */
+.side{width:var(--si);background:#1a1a2e;color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100}
+.logo{padding:22px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #ffffff15}
+.logo svg{flex-shrink:0}.logo span{font-size:16px;font-weight:800}
+.logo small{font-size:11px;opacity:.5;display:block;font-weight:400}
+nav{flex:1;overflow-y:auto;padding:12px 0}
+nav a{display:flex;align-items:center;gap:10px;padding:11px 20px;font-size:13px;font-weight:600;color:#ffffffa0;cursor:pointer;border-left:3px solid transparent;transition:.15s}
+nav a:hover{color:#fff;background:#ffffff08}
+nav a.active{color:#fff;background:#ffffff12;border-left-color:var(--y)}
+nav a svg{flex-shrink:0;opacity:.7}nav a.active svg{opacity:1}
+.nav-badge{margin-left:auto;background:var(--err);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:20px}
+.side-foot{padding:16px 20px;border-top:1px solid #ffffff15;font-size:12px;color:#ffffff50}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+/* main */
+.main{margin-left:var(--si);flex:1;display:flex;flex-direction:column}
+.topbar{background:var(--card);border-bottom:1px solid var(--line);padding:0 28px;display:flex;align-items:center;height:60px;gap:16px;position:sticky;top:0;z-index:50}
+.topbar h2{font-size:17px;font-weight:800}
+.topbar .search{flex:1;max-width:360px;position:relative}
+.topbar .search input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 14px 8px 36px;font:14px "Poppins";background:var(--bg);color:var(--ink)}
+.topbar .search svg{position:absolute;left:10px;top:50%;translate:0 -50%;opacity:.4}
+.refresh{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 16px;font:600 13px "Poppins";cursor:pointer;display:flex;align-items:center;gap:6px}
+.refresh:hover{border-color:var(--p);color:var(--p)}
+.content{padding:28px;flex:1}
+/* stat cards */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;bottom:-20px;right:-10px;width:80px;height:80px;border-radius:50%;opacity:.08}
+.stat.purple::after{background:var(--p)}.stat.yellow::after{background:var(--y)}.stat.green::after{background:var(--ok)}.stat.red::after{background:var(--err)}
+.stat-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px}
+.stat.purple .stat-icon{background:#ede9ff;color:var(--p)}.stat.yellow .stat-icon{background:#fff8e6;color:#b45309}.stat.green .stat-icon{background:#dcfce7;color:#15803d}.stat.red .stat-icon{background:#fee2e2;color:var(--err)}
+.stat-num{font-size:28px;font-weight:800;line-height:1}.stat-label{font-size:12px;color:var(--mute);margin-top:2px;font-weight:600}
+/* table */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:24px}
+.card-head{padding:18px 22px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.card-head h3{font-size:15px;font-weight:800}.card-head p{font-size:12px;color:var(--mute);margin-left:4px}
+.card-head .ml{margin-left:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;padding:10px 16px;text-align:left;background:#fafafa;border-bottom:1px solid var(--line)}
+td{padding:12px 16px;border-bottom:1px solid #f0f0f8;font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}tr:hover td{background:#fafafe}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+.chip.green{background:#dcfce7;color:#15803d}.chip.yellow{background:#fef9c3;color:#a16207}.chip.red{background:#fee2e2;color:#b91c1c}.chip.blue{background:#dbeafe;color:#1d4ed8}.chip.purple{background:#ede9ff;color:var(--p)}.chip.grey{background:#f1f5f9;color:#64748b}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800;flex-shrink:0}
+.user-cell{display:flex;align-items:center;gap:10px}
+.btn-sm{font:600 12px "Poppins";padding:5px 12px;border-radius:8px;border:1.5px solid var(--line);background:#fff;cursor:pointer;transition:.15s}
+.btn-sm:hover{border-color:var(--p);color:var(--p)}
+.btn-sm.danger:hover{border-color:var(--err);color:var(--err)}
+.btn-sm.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn-sm.ok:hover{opacity:.85}
+.empty{padding:48px;text-align:center;color:var(--mute);font-size:14px}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:#0007;z-index:200;display:none;place-items:center}
+.modal-bg.show{display:grid}
+.modal{background:#fff;border-radius:20px;padding:28px;width:90%;max-width:500px;max-height:85vh;overflow-y:auto}
+.modal h3{font-size:17px;font-weight:800;margin-bottom:16px}
+.field{margin-bottom:14px}.field label{font-size:12px;font-weight:700;color:var(--mute);display:block;margin-bottom:4px}
+.field input,.field select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 13px;font:14px "Poppins";color:var(--ink)}
+.modal-foot{display:flex;gap:8px;margin-top:20px;justify-content:flex-end}
+.btn{font:700 14px "Poppins";padding:10px 22px;border-radius:12px;border:none;cursor:pointer}
+.btn.primary{background:var(--p);color:#fff}.btn.ghost{background:#f1f5f9;color:var(--ink)}
+/* charts */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.bar-chart{display:flex;flex-direction:column;gap:6px;padding:4px 0}
+.bar-row{display:flex;align-items:center;gap:10px;font-size:12px}
+.bar-label{width:90px;font-weight:600;text-align:right;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-wrap{flex:1;background:#f1f5f9;border-radius:4px;height:12px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;background:var(--p);transition:width .6s cubic-bezier(.4,0,.2,1)}
+.bar-val{width:40px;font-weight:700;color:var(--ink);flex-shrink:0}
+/* login screen */
+.login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#1a1a2e,#2d1b69);display:grid;place-items:center;z-index:999}
+.login-box{background:#fff;border-radius:24px;padding:36px;width:380px;text-align:center}
+.login-box svg{margin:0 auto 16px}
+.login-box h2{font-size:22px;font-weight:800;margin-bottom:4px}
+.login-box p{color:var(--mute);font-size:14px;margin-bottom:24px}
+.login-box input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font:14px "Poppins";margin-bottom:12px;color:var(--ink)}
+.login-box .btn{width:100%;padding:14px}
+.login-err{color:var(--err);font-size:13px;margin-top:8px}
+.tab-bar{display:flex;gap:4px;padding:4px;background:var(--bg);border-radius:12px;margin-bottom:20px}
+.tab-bar button{flex:1;padding:8px;border:none;border-radius:9px;font:600 13px "Poppins";cursor:pointer;background:transparent;color:var(--mute)}
+.tab-bar button.active{background:#fff;color:var(--p);box-shadow:0 1px 4px #0001}
+@media(max-width:900px){.chart-row{grid-template-columns:1fr}.side{width:60px}.side .logo span,.side .logo small,.side nav a span,.side-foot{display:none}.main{margin-left:60px}.nav-badge{display:none}}
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+    <svg width="48" height="48" viewBox="0 0 23 23"><circle cx="11.5" cy="11.5" r="11" fill="#ffc233"/><path d="M11.47,5.5a6,6,0,1,1-6,6,6,6,0,0,1,6-6m0-5.5A11.48,11.48,0,1,0,23,11.47,11.48,11.48,0,0,0,11.47,0Z" fill="#5b4be0"/></svg>
+    <h2>Taxiapp Admin</h2>
+    <p>Sign in with your admin account</p>
+    <input id="li-phone" type="text" placeholder="Phone number" value="9000000001">
+    <input id="li-pass" type="password" placeholder="Password" value="taxiapp123">
+    <button class="btn primary" onclick="doLogin()">Sign in</button>
+    <div class="login-err" id="li-err"></div>
+    <p style="font-size:12px;color:var(--mute);margin-top:16px">Demo: 9000000001 / taxiapp123</p>
+  </div>
+</div>
+
+<aside class="side">
+  <div class="logo">
+    <svg width="30" height="30" viewBox="0 0 23 23"><circle cx="11.5" cy="11.5" r="11" fill="#ffc233"/><path d="M11.47,5.5a6,6,0,1,1-6,6,6,6,0,0,1,6-6m0-5.5A11.48,11.48,0,1,0,23,11.47,11.48,11.48,0,0,0,11.47,0Z" fill="#5b4be0"/></svg>
+    <div><span>Taxiapp</span><small>Admin Panel</small></div>
+  </div>
+  <nav>
+    <a onclick="go('dashboard')" id="nav-dashboard" class="active">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Dashboard</span>
+    </a>
+    <a onclick="go('users')" id="nav-users">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><path d="M19 8v6m3-3h-6"/></svg>
+      <span>Users</span>
+    </a>
+    <a onclick="go('drivers')" id="nav-drivers">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      <span>Drivers</span><span class="nav-badge" id="kyc-badge" style="display:none">KYC</span>
+    </a>
+    <a onclick="go('trips')" id="nav-trips">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      <span>Trips</span>
+    </a>
+    <a onclick="go('market')" id="nav-market">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+      <span>Market</span>
+    </a>
+    <a onclick="go('wallet')" id="nav-wallet">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      <span>Wallet</span>
+    </a>
+    <a onclick="go('notifs')" id="nav-notifs">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>Notifications</span>
+    </a>
+    <a onclick="go('settings')" id="nav-settings">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </a>
+  </nav>
+  <div class="side-foot"><span class="dot"></span>Server online</div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <h2 id="page-title">Dashboard</h2>
+    <div class="search"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" placeholder="Search..." id="search-input" oninput="doSearch(this.value)"></div>
+    <button class="refresh" onclick="loadPage()">↻ Refresh</button>
+    <span id="admin-name" style="font-size:13px;font-weight:700;color:var(--mute)"></span>
+    <button class="btn-sm" onclick="logout()">Sign out</button>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modal-bg" onclick="closeModal(event)">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<script>
+const BASE = 'http://localhost:8787'
+let TOKEN = '', ME = null, currentPage = 'dashboard', allData = {}
+
+async function api(path, method='GET', body) {
+  const r = await fetch(BASE + '/api' + path, {
+    method, headers: {'Content-Type':'application/json', ...(TOKEN ? {'Authorization':'Bearer '+TOKEN} : {})},
+    body: body ? JSON.stringify(body) : undefined
+  })
+  return r.json().catch(() => ({}))
+}
+
+async function doLogin() {
+  const phone = document.getElementById('li-phone').value.trim()
+  const password = document.getElementById('li-pass').value
+  const r = await api('/auth/login','POST',{id:phone,password})
+  if (r.token) {
+    TOKEN = r.token; ME = r.user
+    document.getElementById('login-screen').style.display = 'none'
+    document.getElementById('admin-name').textContent = ME?.name || phone
+    loadPage()
+  } else {
+    document.getElementById('li-err').textContent = r.message || 'Login failed'
+  }
+}
+
+function logout() { TOKEN=''; ME=null; document.getElementById('login-screen').style.display='grid' }
+
+function go(page) {
+  currentPage = page
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'))
+  document.getElementById('nav-'+page)?.classList.add('active')
+  document.getElementById('page-title').textContent = page.charAt(0).toUpperCase()+page.slice(1)
+  document.getElementById('search-input').value = ''
+  loadPage()
+}
+
+async function loadPage() {
+  const c = document.getElementById('content')
+  c.innerHTML = '<div style="padding:40px;text-align:center;color:var(--mute)">Loading…</div>'
+  if (currentPage === 'dashboard') await showDashboard()
+  else if (currentPage === 'users') await showUsers()
+  else if (currentPage === 'drivers') await showDrivers()
+  else if (currentPage === 'trips') await showTrips()
+  else if (currentPage === 'market') await showMarket()
+  else if (currentPage === 'wallet') await showWallet()
+  else if (currentPage === 'notifs') await showNotifs()
+  else if (currentPage === 'settings') showSettings()
+}
+
+// ---- DASHBOARD ----
+async function showDashboard() {
+  const [stats, users, drivers, trips] = await Promise.all([
+    api('/admin/stats'), api('/admin/users'), api('/admin/drivers'), api('/admin/trips')
+  ])
+  const s = stats.stats || {}
+  const u = users.users || [], d = drivers.drivers || [], t = trips.trips || []
+  allData = { users: u, drivers: d, trips: t }
+
+  const online = d.filter(x => x.online).length
+  const pending = d.filter(x => !x.verified).length
+  if (pending > 0) { document.getElementById('kyc-badge').style.display=''; document.getElementById('kyc-badge').textContent='KYC '+pending }
+
+  const liveTrips = t.filter(x => ['accepted','begun','arrived','started'].includes(x.status))
+  const todayTrips = t.filter(x => new Date(x.at||x.createdAt||0).toDateString() === new Date().toDateString())
+  const revenue = t.filter(x=>x.status==='completed').reduce((a,b)=>a+(b.fare||0),0)
+
+  // top routes
+  const routes = {}
+  t.filter(x=>x.status==='completed').forEach(x => { const k=(x.pickup||x.from?.name||'?')+' → '+(x.dest||x.to?.name||'?'); routes[k]=(routes[k]||0)+1 })
+  const topRoutes = Object.entries(routes).sort((a,b)=>b[1]-a[1]).slice(0,5)
+
+  // signups by role
+  const riders = u.filter(x=>x.role==='rider').length
+  const driverCount = u.filter(x=>x.role==='driver').length
+
+  document.getElementById('content').innerHTML = `
+  <div class="stats">
+    <div class="stat purple"><div class="stat-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg></div><div class="stat-num">${u.length}</div><div class="stat-label">Total users</div></div>
+    <div class="stat yellow"><div class="stat-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div><div class="stat-num">${d.length}</div><div class="stat-label">Drivers (${online} online)</div></div>
+    <div class="stat green"><div class="stat-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="stat-num">${t.filter(x=>x.status==='completed').length}</div><div class="stat-label">Completed trips</div></div>
+    <div class="stat red"><div class="stat-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-num">₹${revenue}</div><div class="stat-label">Total fare collected</div></div>
+    <div class="stat purple"><div class="stat-icon">🔴</div><div class="stat-num">${liveTrips.length}</div><div class="stat-label">Live rides now</div></div>
+    <div class="stat yellow"><div class="stat-icon">📅</div><div class="stat-num">${todayTrips.length}</div><div class="stat-label">Trips today</div></div>
+    <div class="stat green"><div class="stat-icon">🏍️</div><div class="stat-num">${riders}</div><div class="stat-label">Riders</div></div>
+    <div class="stat red"><div class="stat-icon">⚠️</div><div class="stat-num">${pending}</div><div class="stat-label">Pending KYC</div></div>
+  </div>
+  <div class="chart-row">
+    <div class="card">
+      <div class="card-head"><h3>Top Routes</h3><p>by completed trips</p></div>
+      <div style="padding:20px"><div class="bar-chart">${topRoutes.length ? topRoutes.map(([r,n])=>`<div class="bar-row"><div class="bar-label" title="${r}">${r}</div><div class="bar-wrap"><div class="bar-fill" style="width:${Math.round(n/topRoutes[0][1]*100)}%"></div></div><div class="bar-val">${n}</div></div>`).join('') : '<div style="color:var(--mute);font-size:13px">No completed trips yet</div>'}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Live Rides</h3><p>${liveTrips.length} active now</p></div>
+      <table><thead><tr><th>Rider</th><th>Driver</th><th>Status</th><th>Fare</th></tr></thead><tbody>
+      ${liveTrips.length ? liveTrips.map(x=>`<tr><td>${x.riderId?.slice(-6)||'—'}</td><td>${x.driverId?.slice(-6)||'—'}</td><td><span class="chip blue">${x.status}</span></td><td>₹${x.fare||0}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">No live rides</td></tr>'}
+      </tbody></table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Recent Trips</h3><p>last 10</p></div>
+    ${tripsTable(t.slice(-10).reverse())}
+  </div>`
+}
+
+// ---- USERS ----
+async function showUsers(filter='') {
+  const r = await api('/admin/users')
+  const users = (r.users||[]).filter(u => !filter || u.name?.toLowerCase().includes(filter) || u.phone?.includes(filter) || u.email?.toLowerCase().includes(filter))
+  allData.users = r.users||[]
+  document.getElementById('content').innerHTML = `
+  <div class="tab-bar">
+    <button class="active" onclick="showUsers()">All (${r.users?.length||0})</button>
+    <button onclick="showUsers('rider')">Riders</button>
+    <button onclick="showUsers('driver')">Drivers</button>
+    <button onclick="showUsers('admin')">Admin</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Users</h3><p>${users.length} shown</p><button class="btn-sm ml" onclick="showAddUser()">+ Add user</button></div>
+    <table><thead><tr><th>User</th><th>Phone</th><th>Role</th><th>Wallet</th><th>Joined</th><th>Actions</th></tr></thead><tbody>
+    ${users.length ? users.map(u=>`<tr>
+      <td><div class="user-cell"><div class="avatar">${(u.name||'?')[0].toUpperCase()}</div><div><div style="font-weight:700">${u.name||'—'}</div><div style="font-size:11px;color:var(--mute)">${u.email||''}</div></div></div></td>
+      <td>${u.phone||'—'}</td>
+      <td><span class="chip ${u.role==='admin'?'red':u.role==='driver'?'blue':'green'}">${u.role||'rider'}</span></td>
+      <td>₹${u.wallet||0}</td>
+      <td>${fmtDate(u.createdAt)}</td>
+      <td><button class="btn-sm" onclick="viewUser('${u.id}')">View</button></td>
+    </tr>`).join('') : '<tr><td colspan="6" class="empty">No users found</td></tr>'}
+    </tbody></table>
+  </div>`
+}
+
+// ---- DRIVERS ----
+async function showDrivers(filter='') {
+  const r = await api('/admin/drivers')
+  const drivers = (r.drivers||[]).filter(d => !filter || d.name?.toLowerCase().includes(filter) || d.phone?.includes(filter) || (filter==='unverified'&&!d.verified) || (filter==='online'&&d.online))
+  allData.drivers = r.drivers||[]
+  const pending = (r.drivers||[]).filter(x=>!x.verified).length
+  document.getElementById('content').innerHTML = `
+  <div class="tab-bar">
+    <button class="active" onclick="showDrivers()">All (${r.drivers?.length||0})</button>
+    <button onclick="showDrivers('online')">Online</button>
+    <button onclick="showDrivers('unverified')">Pending KYC (${pending})</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Drivers</h3><p>${drivers.length} shown</p></div>
+    <table><thead><tr><th>Driver</th><th>Phone</th><th>Vehicle</th><th>Rate</th><th>Status</th><th>KYC</th><th>Actions</th></tr></thead><tbody>
+    ${drivers.length ? drivers.map(d=>`<tr>
+      <td><div class="user-cell"><div class="avatar" style="background:var(--y);color:var(--ink)">${(d.name||'?')[0].toUpperCase()}</div><div style="font-weight:700">${d.name||'—'}</div></div></td>
+      <td>${d.phone||'—'}</td>
+      <td>${d.vehicle?.type||'—'} · ${d.vehicle?.brand||''} ${d.vehicle?.model||''}</td>
+      <td>₹${d.ratePerKm||0}/km</td>
+      <td><span class="chip ${d.online?'green':'grey'}">${d.online?'Online':'Offline'}</span></td>
+      <td><span class="chip ${d.verified?'green':'yellow'}">${d.verified?'Verified':'Pending'}</span></td>
+      <td style="display:flex;gap:6px;padding:12px 16px">
+        ${!d.verified?`<button class="btn-sm ok" onclick="verifyDriver('${d.userId||d.id}','${d.name}')">Verify</button>`:''}
+        <button class="btn-sm" onclick="viewDriver('${d.userId||d.id}')">View</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="7" class="empty">No drivers found</td></tr>'}
+    </tbody></table>
+  </div>`
+}
+
+// ---- TRIPS ----
+async function showTrips(filter='') {
+  const r = await api('/admin/trips')
+  let trips = r.trips||[]
+  if (filter) trips = trips.filter(t => t.status===filter)
+  allData.trips = r.trips||[]
+  const counts = {}; trips.forEach(t => { counts[t.status]=(counts[t.status]||0)+1 })
+  document.getElementById('content').innerHTML = `
+  <div class="tab-bar">
+    <button class="active" onclick="showTrips()">All (${r.trips?.length||0})</button>
+    <button onclick="showTrips('started')">Live</button>
+    <button onclick="showTrips('completed')">Completed</button>
+    <button onclick="showTrips('cancelled')">Cancelled</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Trips</h3><p>${trips.length} shown</p></div>
+    ${tripsTable(trips)}
+  </div>`
+}
+
+function tripsTable(trips) {
+  return `<table><thead><tr><th>ID</th><th>Rider</th><th>Driver</th><th>Route</th><th>Fare</th><th>Status</th><th>Date</th></tr></thead><tbody>
+  ${trips.length ? trips.map(t=>`<tr>
+    <td style="font:600 12px monospace">${t.id?.slice(-8)||'—'}</td>
+    <td>${t.riderId?.slice(-6)||'—'}</td>
+    <td>${t.driverId?.slice(-6)||'—'}</td>
+    <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(t.pickup||t.from?.name||'?')} → ${(t.dest||t.to?.name||'?')}</td>
+    <td>₹${t.fare||0}</td>
+    <td><span class="chip ${t.status==='completed'?'green':t.status==='cancelled'?'red':t.status==='started'?'blue':'yellow'}">${t.status}</span></td>
+    <td>${fmtDate(t.at||t.createdAt)}</td>
+  </tr>`).join('') : '<tr><td colspan="7" class="empty">No trips found</td></tr>'}
+  </tbody></table>`
+}
+
+// ---- MARKET ----
+async function showMarket() {
+  const r = await api('/posts?scope=all')
+  const posts = r.posts||[]
+  const offers = posts.filter(p=>p.kind==='offer')
+  const requests = posts.filter(p=>p.kind==='request')
+  document.getElementById('content').innerHTML = `
+  <div class="tab-bar">
+    <button class="active">All (${posts.length})</button>
+  </div>
+  <div class="chart-row">
+    <div class="card">
+      <div class="card-head"><h3>Offers</h3><p>${offers.length} posted</p></div>
+      <table><thead><tr><th>Route</th><th>When</th><th>Seats</th><th>Price</th><th>Status</th></tr></thead><tbody>
+      ${offers.length ? offers.slice(0,20).map(p=>`<tr>
+        <td>${p.from?.name||'?'} → ${p.to?.name||'?'}</td>
+        <td>${p.now?'Now':fmtDate(p.when)}</td>
+        <td>${p.seats||'—'}</td>
+        <td>₹${p.price||0}/seat</td>
+        <td><span class="chip ${p.status==='open'?'green':'grey'}">${p.status}</span></td>
+      </tr>`).join('') : '<tr><td colspan="5" class="empty">No offers</td></tr>'}
+      </tbody></table>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Requests</h3><p>${requests.length} posted</p></div>
+      <table><thead><tr><th>Route</th><th>When</th><th>Seats</th><th>Status</th></tr></thead><tbody>
+      ${requests.length ? requests.slice(0,20).map(p=>`<tr>
+        <td>${p.from?.name||'?'} → ${p.to?.name||'?'}</td>
+        <td>${p.now?'Now':fmtDate(p.when)}</td>
+        <td>${p.seats||'—'}</td>
+        <td><span class="chip ${p.status==='open'?'green':'grey'}">${p.status}</span></td>
+      </tr>`).join('') : '<tr><td colspan="4" class="empty">No requests</td></tr>'}
+      </tbody></table>
+    </div>
+  </div>`
+}
+
+// ---- WALLET ----
+async function showWallet() {
+  const r = await api('/admin/users')
+  const users = r.users||[]
+  const wallets = users.map(u=>({name:u.name,phone:u.phone,role:u.role,balance:u.wallet||0})).sort((a,b)=>b.balance-a.balance)
+  const total = wallets.reduce((a,b)=>a+b.balance,0)
+  document.getElementById('content').innerHTML = `
+  <div class="stats">
+    <div class="stat purple"><div class="stat-icon">💰</div><div class="stat-num">₹${total}</div><div class="stat-label">Total wallet balance</div></div>
+    <div class="stat yellow"><div class="stat-icon">👛</div><div class="stat-num">${wallets.filter(w=>w.balance>0).length}</div><div class="stat-label">Users with balance</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Wallet Balances</h3><p>all users</p></div>
+    <table><thead><tr><th>User</th><th>Role</th><th>Balance</th></tr></thead><tbody>
+    ${wallets.map(w=>`<tr>
+      <td><div class="user-cell"><div class="avatar">${(w.name||'?')[0].toUpperCase()}</div><div><div style="font-weight:700">${w.name||'—'}</div><div style="font-size:11px;color:var(--mute)">${w.phone||''}</div></div></div></td>
+      <td><span class="chip ${w.role==='driver'?'blue':'green'}">${w.role}</span></td>
+      <td style="font-weight:800;color:${w.balance>0?'var(--ok)':'var(--mute)'}">₹${w.balance}</td>
+    </tr>`).join('')}
+    </tbody></table>
+  </div>`
+}
+
+// ---- NOTIFICATIONS ----
+async function showNotifs() {
+  const r = await api('/notifs')
+  const notifs = r.notifs||[]
+  document.getElementById('content').innerHTML = `
+  <div class="card">
+    <div class="card-head"><h3>My Notifications</h3><p>${notifs.length} total</p><button class="btn-sm ml" onclick="api('/notifs/read','POST').then(loadPage)">Mark all read</button></div>
+    <table><thead><tr><th>Type</th><th>Title</th><th>Message</th><th>Time</th><th>Read</th></tr></thead><tbody>
+    ${notifs.length ? notifs.slice(0,50).reverse().map(n=>`<tr>
+      <td><span class="chip ${n.type==='trip'?'blue':n.type==='wallet'?'green':'purple'}">${n.type||'info'}</span></td>
+      <td style="font-weight:700">${n.title||'—'}</td>
+      <td style="color:var(--mute)">${n.body||'—'}</td>
+      <td>${fmtDate(n.at)}</td>
+      <td>${n.read?'✓':'●'}</td>
+    </tr>`).join('') : '<tr><td colspan="5" class="empty">No notifications</td></tr>'}
+    </tbody></table>
+  </div>`
+}
+
+// ---- SETTINGS ----
+function showSettings() {
+  document.getElementById('content').innerHTML = `
+  <div class="card" style="max-width:500px">
+    <div class="card-head"><h3>Server Settings</h3></div>
+    <div style="padding:24px;display:grid;gap:16px">
+      <div class="field"><label>API Base URL</label><input value="${BASE}" readonly></div>
+      <div class="field"><label>Logged in as</label><input value="${ME?.name||'—'} (${ME?.role||'—'})" readonly></div>
+      <div style="padding:16px;background:var(--bg);border-radius:12px;font-size:13px">
+        <b>What needs API keys to go live:</b>
+        <ul style="margin:8px 0 0 16px;color:var(--mute);line-height:2">
+          <li>MSG91 or Twilio — real SMS OTP</li>
+          <li>Google Maps API — real routing + places</li>
+          <li>Razorpay — payments</li>
+          <li>Firebase FCM — push notifications</li>
+          <li>Your domain + Certbot — HTTPS</li>
+        </ul>
+      </div>
+      <button class="btn ghost" onclick="logout()">Sign out</button>
+    </div>
+  </div>`
+}
+
+// ---- modals ----
+async function viewUser(id) {
+  const u = allData.users?.find(x=>x.id===id)
+  if (!u) return
+  showModal(`<h3>User: ${u.name}</h3>
+    <table style="width:100%;font-size:13px"><tbody>
+    ${Object.entries({ID:u.id,Phone:u.phone,Email:u.email||'—',Role:u.role,Wallet:'₹'+(u.wallet||0),Joined:fmtDate(u.createdAt)}).map(([k,v])=>`<tr><td style="font-weight:700;padding:8px 0;width:100px">${k}</td><td>${v}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Close</button></div>`)
+}
+
+async function viewDriver(userId) {
+  const d = allData.drivers?.find(x=>(x.userId||x.id)===userId)
+  if (!d) return
+  showModal(`<h3>Driver: ${d.name}</h3>
+    <table style="width:100%;font-size:13px"><tbody>
+    ${Object.entries({Phone:d.phone||'—',Vehicle:`${d.vehicle?.type} · ${d.vehicle?.brand} ${d.vehicle?.model}`,Plate:d.vehicle?.plate||'—',Rate:'₹'+(d.ratePerKm||0)+'/km','Min fare':'₹'+(d.minFare||0),UPI:d.upiId||'—',Verified:d.verified?'Yes':'No',Online:d.online?'Yes':'No'}).map(([k,v])=>`<tr><td style="font-weight:700;padding:8px 0;width:100px">${k}</td><td>${v}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="modal-foot">
+      ${!d.verified?`<button class="btn primary" onclick="verifyDriver('${userId}','${d.name}');closeModal()">Verify driver</button>`:''}
+      <button class="btn ghost" onclick="closeModal()">Close</button>
+    </div>`)
+}
+
+async function verifyDriver(userId, name) {
+  if (!confirm(`Verify driver ${name}?`)) return
+  const r = await api(`/admin/drivers/${userId}/verify`, 'POST')
+  if (r.ok) { alert('Driver verified!'); loadPage() }
+  else alert(r.message || 'Failed')
+}
+
+function showAddUser() {
+  showModal(`<h3>Add User</h3>
+    <div class="field"><label>Name</label><input id="au-name" placeholder="Full name"></div>
+    <div class="field"><label>Phone</label><input id="au-phone" placeholder="10-digit phone"></div>
+    <div class="field"><label>Email</label><input id="au-email" placeholder="email@example.com"></div>
+    <div class="field"><label>Password</label><input id="au-pass" type="password" placeholder="Min 8 chars"></div>
+    <div class="field"><label>Role</label><select id="au-role"><option>rider</option><option>driver</option><option>admin</option></select></div>
+    <div class="modal-foot">
+      <button class="btn primary" onclick="doAddUser()">Create</button>
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+    </div>`)
+}
+
+async function doAddUser() {
+  const phone = document.getElementById('au-phone').value.trim()
+  // first send OTP, then signup
+  await api('/auth/otp','POST',{phone})
+  const r = await api('/auth/signup','POST',{
+    phone, otp:'123456',
+    name: document.getElementById('au-name').value.trim(),
+    password: document.getElementById('au-pass').value,
+    role: document.getElementById('au-role').value,
+    acceptTerms: true
+  })
+  if (r.token) { closeModal(); loadPage(); alert('User created!') }
+  else alert(r.message||'Failed')
+}
+
+function showModal(html) {
+  document.getElementById('modal-box').innerHTML = html
+  document.getElementById('modal-bg').classList.add('show')
+}
+function closeModal(e) {
+  if (!e || e.target===document.getElementById('modal-bg')) document.getElementById('modal-bg').classList.remove('show')
+}
+
+function doSearch(v) {
+  const q = v.toLowerCase()
+  if (currentPage==='users') showUsers(q)
+  else if (currentPage==='drivers') showDrivers(q)
+}
+
+function fmtDate(ts) {
+  if (!ts) return '—'
+  return new Date(ts).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})
+}
+
+// enter key on login
+document.getElementById('li-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin() })
+</script>
+</body>
+</html>

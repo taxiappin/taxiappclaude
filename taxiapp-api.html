@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taxiapp — Backend API Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--p:#5b4be0;--y:#ffc233;--ink:#1a1a2e;--mute:#6b6b8a;--bg:#f7f7fc;--card:#fff;--line:#e8e6f5;--ok:#22c55e;--err:#ef4444}
+body{font:15px/1.5 "Poppins",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--p);color:#fff;padding:20px 32px;display:flex;align-items:center;gap:16px}
+header h1{font-size:22px;font-weight:800}header span{font-size:13px;opacity:.7;margin-left:auto}
+.status-bar{background:#1a1a2e;color:#fff;padding:10px 32px;display:flex;align-items:center;gap:12px;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.wrap{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 100px)}
+/* sidebar */
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:16px 0;overflow-y:auto;max-height:calc(100vh - 100px);position:sticky;top:0}
+.sidebar h3{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;padding:12px 20px 6px}
+.sidebar a{display:flex;align-items:center;gap:8px;padding:9px 20px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;transition:background .15s;cursor:pointer}
+.sidebar a:hover,.sidebar a.active{background:var(--bg);color:var(--p)}
+.badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:20px;margin-left:auto}
+.GET{background:#dbeafe;color:#1d4ed8}.POST{background:#dcfce7;color:#15803d}.PUT{background:#fef9c3;color:#a16207}.DELETE{background:#fee2e2;color:#b91c1c}
+/* main */
+.main{padding:28px 32px}
+.endpoint{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:20px;overflow:hidden}
+.ep-head{padding:18px 22px;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
+.ep-head:hover{background:#fafafa}
+.ep-method{font-size:12px;font-weight:800;padding:4px 10px;border-radius:8px;min-width:52px;text-align:center}
+.ep-path{font:600 15px "Poppins",monospace;color:var(--ink)}
+.ep-desc{font-size:13px;color:var(--mute);margin-left:auto}
+.ep-body{border-top:1px solid var(--line);padding:20px 22px;display:none}
+.ep-body.open{display:block}
+.section-label{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.params{display:grid;gap:8px;margin-bottom:16px}
+.param{display:grid;grid-template-columns:140px 1fr;gap:8px;align-items:center;font-size:13px}
+.param label{font-weight:700;color:var(--ink)}
+.param input,.param select,.param textarea{font:14px "Poppins",monospace;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);width:100%;color:var(--ink)}
+.param textarea{min-height:80px;resize:vertical}
+.btn-run{background:var(--p);color:#fff;border:none;border-radius:12px;padding:10px 24px;font:700 14px "Poppins";cursor:pointer;display:flex;align-items:center;gap:8px;margin-top:4px}
+.btn-run:hover{opacity:.9}
+.result{margin-top:16px;border-radius:12px;overflow:hidden}
+.result-head{background:#1a1a2e;color:#a0aec0;padding:8px 14px;font-size:12px;font-weight:700;display:flex;gap:12px}
+.result-head .ok{color:var(--ok)}.result-head .er{color:var(--err)}
+pre{background:#0f1117;color:#e2e8f0;padding:16px;font:13px/1.6 "Courier New",monospace;overflow-x:auto;max-height:300px;overflow-y:auto;white-space:pre-wrap}
+.token-box{background:#fff8e1;border:1.5px solid var(--y);border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:13px}
+.token-box b{color:var(--p)}
+.token-val{font:12px monospace;color:var(--mute);word-break:break-all;margin-top:4px}
+.spinner{width:16px;height:16px;border:2px solid #fff3;border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h2{font-size:20px;font-weight:800;margin-bottom:4px}
+.subtitle{color:var(--mute);font-size:14px;margin-bottom:24px}
+</style>
+</head>
+<body>
+<header>
+  <svg width="32" height="32" viewBox="0 0 23 23"><circle cx="11.5" cy="11.5" r="11" fill="#ffc233"/><path d="M11.47,5.5a6,6,0,1,1-6,6,6,6,0,0,1,6-6m0-5.5A11.48,11.48,0,1,0,23,11.47,11.48,11.48,0,0,0,11.47,0Z" fill="#5b4be0"/></svg>
+  <h1>Taxiapp API Explorer</h1>
+  <span id="base-url">http://localhost:8787</span>
+</header>
+<div class="status-bar">
+  <div class="dot" id="status-dot"></div>
+  <span id="status-txt">Checking server...</span>
+  <span style="margin-left:auto;opacity:.5">Demo OTP: 123456 &nbsp;|&nbsp; Demo rider: 9000000001 / taxiapp123</span>
+</div>
+
+<div class="wrap">
+<nav class="sidebar" id="sidebar"></nav>
+<main class="main" id="main">
+  <h2>Backend API Explorer</h2>
+  <p class="subtitle">Test every Taxiapp endpoint live. Login first to get a token — it auto-fills on all requests.</p>
+  <div class="token-box" id="token-box">
+    <b>No token yet.</b> Login or sign up below to get one.
+  </div>
+  <div id="endpoints"></div>
+</main>
+</div>
+
+<script>
+const BASE = 'http://localhost:8787'
+let TOKEN = ''
+
+const GROUPS = [
+  { name: 'Health', eps: [
+    { method:'GET', path:'/api/health', desc:'Server status', params:[] }
+  ]},
+  { name: 'Auth', eps: [
+    { method:'POST', path:'/api/auth/otp', desc:'Send OTP', params:[{n:'phone',v:'9000000001',ph:'10-digit phone'}] },
+    { method:'POST', path:'/api/auth/login', desc:'Login → get token', params:[{n:'phone',v:'9000000001'},{n:'password',v:'taxiapp123'}] },
+    { method:'POST', path:'/api/auth/signup', desc:'Create account', params:[{n:'phone',v:'9876500001'},{n:'otp',v:'123456'},{n:'name',v:'Test Rider'},{n:'email',v:'test@example.com'},{n:'password',v:'test1234'},{n:'role',v:'rider'},{n:'acceptTerms',v:'true'}] },
+    { method:'POST', path:'/api/auth/forgot', desc:'Send reset OTP', params:[{n:'phone',v:'9000000001'}] },
+  ]},
+  { name: 'Users', eps: [
+    { method:'GET', path:'/api/users/me', desc:'My profile', params:[], auth:true },
+    { method:'PUT', path:'/api/users/me', desc:'Update profile', params:[{n:'name',v:'New Name'}], auth:true },
+    { method:'GET', path:'/api/users/safety', desc:'Women safety settings', params:[], auth:true },
+    { method:'POST', path:'/api/users/safety', desc:'Update safety settings', params:[{n:'enabled',v:'true'},{n:'contacts',v:'[{"name":"Mum","phone":"9000000005"}]'}], auth:true },
+  ]},
+  { name: 'Drivers', eps: [
+    { method:'GET', path:'/api/drivers/nearby', desc:'Nearby drivers', params:[{n:'lat',v:'17.385'},{n:'lng',v:'78.487'},{n:'r',v:'10'}], isQuery:true },
+    { method:'GET', path:'/api/drivers/me', desc:'My driver profile', params:[], auth:true },
+    { method:'POST', path:'/api/drivers/online', desc:'Go online (send location)', params:[{n:'lat',v:'17.385'},{n:'lng',v:'78.487'}], auth:true },
+    { method:'POST', path:'/api/drivers/offline', desc:'Go offline', params:[], auth:true },
+  ]},
+  { name: 'Trips', eps: [
+    { method:'GET', path:'/api/trips', desc:'My trips list', params:[], auth:true },
+    { method:'POST', path:'/api/trips', desc:'Book a ride', params:[{n:'driverId',v:'u_demo0'},{n:'from',v:'{"name":"Uppal","lat":17.4038,"lng":78.5586}'},{n:'to',v:'{"name":"Warangal","lat":17.9784,"lng":79.5941}'},{n:'fare',v:'340'}], auth:true },
+  ]},
+  { name: 'Market', eps: [
+    { method:'GET', path:'/api/posts', desc:'All posts (offers + requests)', params:[{n:'kind',v:'offer'},{n:'scope',v:'all'}], isQuery:true },
+    { method:'POST', path:'/api/posts', desc:'Create offer or request', params:[{n:'kind',v:'offer'},{n:'from',v:'Uppal'},{n:'to',v:'Warangal'},{n:'when',v:'2025-01-15T07:00'},{n:'seats',v:'3'},{n:'price',v:'220'}], auth:true },
+  ]},
+  { name: 'Chat', eps: [
+    { method:'GET', path:'/api/chats', desc:'My conversations', params:[], auth:true },
+  ]},
+  { name: 'Wallet', eps: [
+    { method:'GET', path:'/api/wallet', desc:'Balance + transactions', params:[], auth:true },
+  ]},
+  { name: 'Pass', eps: [
+    { method:'GET', path:'/api/pass', desc:'Current pass status', params:[], auth:true },
+    { method:'POST', path:'/api/pass/buy', desc:'Buy a pass', params:[{n:'plan',v:'daily'}], auth:true },
+  ]},
+  { name: 'Referral', eps: [
+    { method:'POST', path:'/api/referral/generate', desc:'Get my referral code', params:[], auth:true },
+    { method:'POST', path:'/api/referral/apply', desc:'Apply a code', params:[{n:'code',v:'TAXIABC123'}], auth:true },
+  ]},
+  { name: 'Places', eps: [
+    { method:'GET', path:'/api/places', desc:'Search places', params:[{n:'q',v:'Uppal'}], isQuery:true },
+    { method:'GET', path:'/api/routes/suggest', desc:'Route with stops', params:[{n:'from',v:'Uppal'},{n:'to',v:'Warangal'}], isQuery:true },
+    { method:'GET', path:'/api/routes/options', desc:'Route alternatives', params:[{n:'from',v:'Uppal'},{n:'to',v:'Warangal'}], isQuery:true },
+  ]},
+  { name: 'Notifications', eps: [
+    { method:'GET', path:'/api/notifs', desc:'My notifications', params:[], auth:true },
+    { method:'POST', path:'/api/notifs/read', desc:'Mark all read', params:[], auth:true },
+  ]},
+  { name: 'Admin', eps: [
+    { method:'GET', path:'/api/admin/stats', desc:'Dashboard stats', params:[], auth:true },
+    { method:'GET', path:'/api/admin/users', desc:'All users', params:[], auth:true },
+    { method:'GET', path:'/api/admin/drivers', desc:'All drivers + KYC', params:[], auth:true },
+    { method:'GET', path:'/api/admin/trips', desc:'All trips', params:[], auth:true },
+  ]},
+  { name: 'Offline Queue', eps: [
+    { method:'POST', path:'/api/queue/flush', desc:'Replay queued actions', params:[], auth:true },
+  ]},
+]
+
+// build sidebar
+const sidebar = document.getElementById('sidebar')
+const epsDiv = document.getElementById('endpoints')
+let epIdx = 0
+
+GROUPS.forEach(g => {
+  const h = document.createElement('h3')
+  h.textContent = g.name
+  sidebar.appendChild(h)
+
+  g.eps.forEach(ep => {
+    const idx = epIdx++
+    const a = document.createElement('a')
+    a.id = 'nav-' + idx
+    a.innerHTML = `<span class="badge ${ep.method}">${ep.method}</span> ${ep.path.replace('/api','')}`
+    a.onclick = () => {
+      document.getElementById('ep-' + idx)?.scrollIntoView({ behavior:'smooth', block:'start' })
+    }
+    sidebar.appendChild(a)
+
+    // endpoint card
+    const card = document.createElement('div')
+    card.className = 'endpoint'
+    card.id = 'ep-' + idx
+
+    const isBodyMethod = ep.method === 'POST' || ep.method === 'PUT'
+    const paramsHTML = ep.params.map((p,i) => `
+      <div class="param">
+        <label>${p.n}${p.req ? ' *' : ''}</label>
+        <input id="p-${idx}-${i}" type="text" value="${p.v||''}" placeholder="${p.ph||p.n}">
+      </div>`).join('')
+
+    card.innerHTML = `
+      <div class="ep-head" onclick="toggle(${idx})">
+        <span class="ep-method ${ep.method}">${ep.method}</span>
+        <span class="ep-path">${ep.path}</span>
+        <span class="ep-desc">${ep.desc}</span>
+        ${ep.auth ? '<span class="badge GET" style="margin-left:8px">🔒 auth</span>' : ''}
+      </div>
+      <div class="ep-body" id="epb-${idx}">
+        ${ep.params.length ? `<div class="section-label">${isBodyMethod && !ep.isQuery ? 'Request body' : 'Query params'}</div><div class="params">${paramsHTML}</div>` : ''}
+        <button class="btn-run" onclick="run(${idx})"><span>Send request</span><div class="spinner" id="spin-${idx}" style="display:none"></div></button>
+        <div class="result" id="res-${idx}" style="display:none"></div>
+      </div>`
+    epsDiv.appendChild(card)
+  })
+})
+
+function toggle(idx) {
+  const b = document.getElementById('epb-' + idx)
+  b.classList.toggle('open')
+}
+
+async function run(idx) {
+  let epFlat = GROUPS.flatMap(g => g.eps)
+  const ep = epFlat[idx]
+  const spin = document.getElementById('spin-' + idx)
+  const res = document.getElementById('res-' + idx)
+  spin.style.display = 'block'
+
+  const vals = {}
+  ep.params.forEach((p, i) => {
+    const el = document.getElementById(`p-${idx}-${i}`)
+    if (el) vals[p.n] = el.value
+  })
+
+  let url = BASE + ep.path
+  const headers = { 'Content-Type': 'application/json' }
+  if (ep.auth && TOKEN) headers['Authorization'] = 'Bearer ' + TOKEN
+
+  let body = undefined
+  if ((ep.method === 'GET' || ep.isQuery) && Object.keys(vals).length) {
+    const qs = new URLSearchParams()
+    Object.entries(vals).forEach(([k,v]) => v && qs.set(k, v))
+    url += '?' + qs.toString()
+  } else if (ep.method !== 'GET') {
+    const parsed = {}
+    Object.entries(vals).forEach(([k,v]) => {
+      try { parsed[k] = JSON.parse(v) } catch { parsed[k] = v }
+    })
+    body = JSON.stringify(parsed)
+  }
+
+  try {
+    const r = await fetch(url, { method: ep.method, headers, body })
+    const data = await r.json().catch(() => ({}))
+    const ok = r.status < 400
+
+    // auto-save token
+    if (data.token) {
+      TOKEN = data.token
+      document.getElementById('token-box').innerHTML =
+        `<b style="color:var(--ok)">Token saved automatically.</b> All 🔒 requests will use it.<div class="token-val">${TOKEN.slice(0,60)}…</div>`
+    }
+
+    res.style.display = 'block'
+    res.innerHTML = `
+      <div class="result-head">
+        <span class="${ok ? 'ok' : 'er'}">${r.status} ${r.statusText}</span>
+        <span style="opacity:.5">${ep.method} ${ep.path}</span>
+      </div>
+      <pre>${JSON.stringify(data, null, 2)}</pre>`
+  } catch(e) {
+    res.style.display = 'block'
+    res.innerHTML = `<div class="result-head"><span class="er">Network error</span></div><pre>${e.message}\n\nMake sure the server is running:\ncd server && npx tsx src/index.ts</pre>`
+  }
+  spin.style.display = 'none'
+}
+
+// check server health
+async function checkHealth() {
+  try {
+    const r = await fetch(BASE + '/api/health')
+    const d = await r.json()
+    document.getElementById('status-dot').style.background = 'var(--ok)'
+    document.getElementById('status-txt').textContent = `Server online · ${BASE} · uptime OK`
+  } catch {
+    document.getElementById('status-dot').style.background = 'var(--err)'
+    document.getElementById('status-txt').textContent = 'Server offline — run: cd server && npx tsx src/index.ts'
+  }
+}
+checkHealth()
+setInterval(checkHealth, 10000)
+
+// open first few by default
+;[0,1].forEach(i => document.getElementById('epb-'+i)?.classList.add('open'))
+</script>
+</body>
+</html>
